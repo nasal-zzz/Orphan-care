@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applicant Directory</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --cream: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e8d49e;
+    --rust: #8b3a2a;
+    --muted: #6b6658;
+    --card-bg: #fffdf8;
+    --border: #e0d8c8;
+    --shadow: 0 2px 16px rgba(26,26,46,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--ink);
+    padding: 28px 20px 22px;
+    text-align: center;
+    border-bottom: 3px solid var(--gold);
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+
+  header p {
+    color: var(--gold-light);
+    font-size: 0.78rem;
+    margin-top: 4px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .search-section {
+    background: var(--ink);
+    padding: 0 16px 24px;
+  }
+
+  .search-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .search-grid .full {
+    grid-column: 1 / -1;
+  }
+
+  .field-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field-wrap label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold-light);
+    font-weight: 500;
+  }
+
+  .field-wrap input,
+  .field-wrap select {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(201,168,76,0.35);
+    border-radius: 6px;
+    padding: 9px 12px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field-wrap input::placeholder { color: rgba(255,255,255,0.3); }
+
+  .field-wrap input:focus,
+  .field-wrap select:focus {
+    border-color: var(--gold);
+  }
+
+  .field-wrap select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9a84c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    cursor: pointer;
+  }
+
+  .field-wrap select option { background: #1a1a2e; color: #fff; }
+
+  .stats-bar {
+    padding: 12px 16px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+
+  .stats-bar span {
+    color: var(--rust);
+    font-weight: 600;
+  }
+
+  .results {
+    padding: 16px;
+    max-width: 700px;
+    margin: 0 auto;
+    display: grid;
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 12px;
+    align-items: start;
+    transition: transform 0.15s, box-shadow 0.15s;
+    animation: fadeIn 0.25s ease both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(26,26,46,0.14); }
+
+  .sn {
+    width: 36px;
+    height: 36px;
+    background: var(--ink);
+    color: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .card-body { display: flex; flex-direction: column; gap: 5px; }
+
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .card-addr {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+    align-items: center;
+  }
+
+  .badge-area {
+    background: var(--ink);
+    color: var(--gold-light);
+    font-size: 0.68rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .phone-link {
+    font-size: 0.8rem;
+    color: var(--rust);
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .phone-link:hover { text-decoration: underline; }
+
+  .phone-sep { color: var(--border); font-size: 0.8rem; }
+
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .no-results svg { opacity: 0.3; margin-bottom: 12px; }
+  .no-results p { font-size: 0.9rem; }
+
+  .highlight { background: #fde68a; border-radius: 2px; padding: 0 1px; }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Applicant Directory</h1>
+  <p>19 April 2026 · 93 Records</p>
+</header>
+
+<div class="search-section">
+  <div class="search-grid">
+    <div class="field-wrap full">
+      <label>Search by Name</label>
+      <input type="text" id="s-name" placeholder="e.g. Fareeda, Salma…" oninput="doSearch()">
+    </div>
+    <div class="field-wrap">
+      <label>Address / Place</label>
+      <input type="text" id="s-addr" placeholder="e.g. Kaippini…" oninput="doSearch()">
+    </div>
+    <div class="field-wrap">
+      <label>Phone Number</label>
+      <input type="text" id="s-phone" placeholder="e.g. 9645…" oninput="doSearch()">
+    </div>
+    <div class="field-wrap full">
+      <label>Area</label>
+      <select id="s-area" onchange="doSearch()">
+        <option value="">All Areas</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="stats-bar" id="stats">Showing <span id="count">93</span> of 93 records</div>
+
+<div class="results" id="results"></div>
+
+<footer>Applicant Directory · 2026</footer>
+
+<script>
+const DATA = [
+  [1,"FAREEDA","ERANGODAN HOUSE, KALIKKADAVU","9645377101","9497592604","CHUNGATHARA"],
+  [2,"MUHSINA P","KAITHAKKAL HOUSE, KAIPPINI","9188253471","","CHUNGATHARA"],
+  [3,"SUBAIDA K","KAINAD HOUSE, KURUMBALANGODE","9544189432","8590711379","CHUNGATHARA"],
+  [4,"SEREENA M K","MAANJERI KURIKKAL HOUSE, KURUMBALANGODE","9961771421","9495808578","CHUNGATHARA"],
+  [5,"AYISHA","MALLIYIL HOUSE, PULIMUNDA","9946718706","6282385486","CHUNGATHARA"],
+  [6,"SHAKEELA","PULATHODIKA HOUSE, PALUNDA","8281493728","8848042131","CHUNGATHARA"],
+  [7,"MUBEENA BEEVI","KADAVATH HOUSE, KUTTIMUNDA","9544825298","","CHUNGATHARA"],
+  [8,"SHAMEENA","ARAKKAL HOUSE, POOKOTTUMANNA","7034749176","9526798287","CHUNGATHARA"],
+  [9,"NABEELA","KAITHAKKAL HOUSE, KAIPINI","9562538952","","CHUNGATHARA"],
+  [10,"RASEENA K","KAITHA KODAN HOUSE, KUTTIMUNDA","6238341593","","CHUNGATHARA"],
+  [11,"FATHIMA SUHRA","KINATTINGAL HOUSE, KATTICHIRA","9645654394","","EDAKKARA"],
+  [12,"KAMARUNNEESA","IRUMBAN HOUSE, KAIPINI","9946861612","","CHUNGATHARA"],
+  [13,"SALMA","PUNNAPPALA HOUSE, MUTTIKADAVU","9072799168","9778759487","CHUNGATHARA"],
+  [14,"RUQIYA P","KANNAN KULAVAN HOUSE, CHALIKKULAM","9526134873","","CHUNGATHARA"],
+  [15,"NASEEMA C","PALAYAMKOTT HOUSE, CHUNGATHARA","9400186700","7356197989","CHUNGATHARA"],
+  [16,"SOUDHA K","THRASSERI HOUSE, CHALIKKULAM","7034818312","9446883202","CHUNGATHARA"],
+  [17,"NASEERA","NEELAMBRA HOUSE, VELUMBIYAMPADAM","9744604169","","VELUMBIYAMPADAM"],
+  [18,"SUNEERA","PATHECHALI HOUSE, PATHAR","9747135996","","POTHUKALLU"],
+  [19,"RUBEENA","PALAPRA HOUSE, UPPDA","8593079600","9495608179","POTHUKALLU"],
+  [20,"SABITHA","PARIYANTHODIKA HOUSE, PATHAR","8086395975","","POTHUKALLU"],
+  [21,"RASIYA","THAYYIL HOUSE, VELLIMUTTAM","8592986548","","POTHUKALLU"],
+  [22,"FEMINA","VAZHAM PATTA HOUSE, BHOOTHANAM","9544472012","9447532850","VELUMBIYAMPADAM"],
+  [23,"RAJEENA K","MADHURAKKARIYAN HOUSE, BHOOTANAM","8281024078","","VELUMBIYAMPADAM"],
+  [24,"JASNI BANU","KAKKERI HOUSE, PUNJAKOLLY","9048195462","","POTHUKALLU"],
+  [25,"SAJITHA","KATTEKADAN HOUSE, VELLIMUTTAM","7558968633","","POTHUKALLU"],
+  [26,"SALEENA K","KAITHAPACHA HOUSE, VADAKEKAI","8547641301","7306094168","PALANKARA"],
+  [27,"RAHIYA P","PUTHUKUDI HOUSE, THALIPPADAM","7593991301","9846064005","KARAPPURAM"],
+  [28,"ASMABI","THORAPPA HOUSE, KARAPPURAM","9645731493","","KARAPPURAM"],
+  [29,"SAHNA KS","KALLINGAL HOUSE, MARUTHANGAD","9562150611","9645915730","MOOTHEDAM"],
+  [30,"SABIRA A","AALINGAL HOUSE, VATTAPPADAM","7034097916","9745408116","PALANKARA"],
+  [31,"JASEENA P K","PUNNAPALA HOUSE, KATTIKALLU","7306837612","6362774785","MOOTHEDAM"],
+  [32,"RASIYA N","NEELAMBRA HOUSE, MARUTHANGAD","9495051436","","MOOTHEDAM"],
+  [33,"SULAIKHA","AILAKKARA HOUSE, KALKULAM","8714162956","9745026781","KARAPPURAM"],
+  [34,"NASEEMA","CHERUMALA HOUSE, MARATHINKADAVU","9645064323","9048236116","KARAPPURAM"],
+  [35,"KHAIRUNEESA","KIZAKKUM PARAMBAN HOUSE, CHOLAMUNDA","9847105415","9544184083","KARAPPURAM"],
+  [36,"SUHRABI","MACHINGAL HOUSE, VADAKEKAI","6366272485","9946972313","PALANKARA"],
+  [37,"SAJINI","KANDATHODI HOUSE, VATTAPADAM","9446334070","9946210350","PALANKARA"],
+  [38,"SUMAYYA K V","KOLAR VETTIL HOUSE, NELLIKUTH","9072163032","","KARAPPURAM"],
+  [39,"FASIYA K","AAYAKUDI HOUSE, MILLUMPADI","8943131749","","EDAKKARA"],
+  [40,"MAIMOONA K","KODINJATH HOUSE, KARUNECHI","9656252887","","PALEMADU"],
+  [41,"RADHIYA P","PUTHIYATH HOUSE, COLENIPADI","8921375784","","PALEMADU"],
+  [42,"JASLATH","MADARI HOUSE, PAYUMPADAM","8086370379","9048846383","EDAKKARA"],
+  [43,"RAJEENA KANKADA","KANKADA HOUSE, UDHIRAKULAM","8075233035","","UPPADA"],
+  [44,"SALEENA M A","MANOLAN HOUSE, KAKKAPARATHA","7510696570","","EDAKKARA"],
+  [45,"MAIMOONA CHEERAGAL","CHEERAGAL HOUSE, BARBAR MUKK","9539739043","9946397299","EDAKKARA"],
+  [46,"SAJEENA","CHERUPARAMBIL HOUSE, CHATHAMUNDA","8157986060","9496672020","POTHUKALLU"],
+  [47,"ANSINA","KALLENTHODAN HOUSE, PALLIPADI","8593072698","","PALEMADU"],
+  [48,"NAJMUNEESHA","KONNADAN HOUSE, KALASAGAR","8590489077","","EDAKKARA"],
+  [49,"SARAFUNNEESA K T","KALLENTHODAN HOUSE, PALEMAD","8590450677","9188537648","PALEMADU"],
+  [50,"SHAMSUDEEN T K","THONIKADAVATH HOUSE, WEST PERUMKULAM","7907065806","9037028990","EDAKKARA"],
+  [51,"SALEENA","CHIRAKKAPARAMBIL HOUSE, NAROKAVU","9946907701","","PALEMADU"],
+  [52,"SAJITHA CHALAKKATHODI","CHALAKKATHODI HOUSE, MARUTHA","8589856993","8086717612","PALANKARA"],
+  [53,"SHAHINA","PARATTY HOUSE, MARUTHA","9567193783","9567193783","MARUTHA"],
+  [54,"FASEELA V","VATTIPARAMBATH HOUSE, MUNDAPOTTY","8086350131","8086768513","NAROKAVU"],
+  [55,"JASEELA N K","NARIKOTTUMAL HOUSE, MUNDA","9072237333","9072906906","PALAD"],
+  [56,"SAJITHA ATHIKKODAN","ATHIKKODAN HOUSE, NARUKKUM POTTY","7592809490","","MAMAKARA"],
+  [57,"SALEENA T T","THOTTUNGAL THODIKA HOUSE, MANALPADAM","9539367072","","MAMAKARA"],
+  [58,"SAFIYA T I","ALUNGAL HOUSE, MARUTHA","9539474462","","MARUTHA"],
+  [59,"ARIFA K","KALATHINGAL HOUSE, KARAKODE","6282023960","9544042352","KARAKKODE"],
+  [60,"NUSRATH C","CHALUVALLY HOUSE, KUNNUMMAL POTTY","8848369389","","NAROKAVU"],
+  [61,"SUNEERA I","ILLIKKAL HOUSE, NAROKAVU","9645520853","","NAROKAVU"],
+  [62,"SALMATH","PALAM THODIKA HOUSE, MARUTHA","7736726806","8943132276","MARUTHA"],
+  [63,"SAHIRA K","PUTHAN PURAKKAL HOUSE, KAMBALAKALLU","9645244397","8086374398","KAMBALAKKALLU"],
+  [64,"SABNA","MANGLI HOUSE, MURINGAMUNDA","7510502016","","NAROKAVU"],
+  [65,"SUNVIYA P","PULIKKAL HOUSE, VALLIKADU","8281225305","","KAMBALAKKALLU"],
+  [66,"HASEENA P","MUNDASHERI HOUSE, CHAKKAPADAM","9946631911","","MARUTHA"],
+  [67,"UMMUKULSU","VAKKAYIL HOUSE, PARALUNDA","8086512696","","MARUTHA"],
+  [68,"MUBASHIRA","KOLLARAMBAN HOUSE, THANNIKADAVU","9074737324","","NAROKAVU"],
+  [69,"RAMLATH KADUVANDI","KADUVANDI HOUSE, MATHALAPARA","9633793041","8594063559","MARUTHA"],
+  [70,"SUHRABI P","POOTHERI HOUSE, NARUKKUM POTTY","9074574161","9539756178","KARAKKODE"],
+  [71,"RUBEENA P","PULIKKAL HOUSE, KAMBALAKALLU","8848621561","8086430427","KAMBALAKKALLU"],
+  [72,"PATHUMMA KUTTY","PATHARI HOUSE, KETTUNGEL","9539094532","","VAZHIKKADAVU"],
+  [73,"HAJARA E","ELAMBILASHERI HOUSE, ONNAMPADI","7034539967","8086910028","NAROKAVU"],
+  [74,"RAIHANATH","POOLAKKAL HOUSE, MUTHUKULAM","8606632343","9747572757","POTHUKALLU"],
+  [75,"UMAIBA","KUNNAPPALLI HOUSE, ALAPOYIL","6238815458","","POOVATHIPOYIL"],
+  [76,"SHAREEFA","KOLLAMPARAMBIL HOUSE, POOKOTTUMANNA","6282892813","9562246454","PALANKARA"],
+  [77,"ANSEENA","POOTHAMKODAN HOUSE, ONNAM PADI","7907476226","","PALEMADU"],
+  [78,"SABIRA","VATTAPARAMBAN HOUSE","9048628306","","NAROKAVU"],
+  [79,"SHABNA","KUNDIL HOUSE","9847109240","","NAROKAVU"],
+  [80,"SAJNA P","PULLANIKATTIL HOUSE","8590314447","","POOVATHIPOYIL"],
+  [81,"SAINABA","VATTAKANDATHIL HOUSE, CHEMMANTHITTA","9745071861","9745071862","KARAPPURAM"],
+  [82,"SUMAYYA M","MAMPATTUKARA HOUSE, KETTUNGAL","7306107030","","VAZHIKKADAVU"],
+  [83,"MUHSINA T","THOREN HOUSE, CHALIKULAM","7034739304","","CHUNGATHARA"],
+  [84,"SAJITHA THRASSERI","THRASSERI HOUSE, MANAKKAD","9048587568","","EDAKKARA"],
+  [85,"FOUSIYA","PUNNAPPALA, CHEMMANTHITTA","8891543033","","KARAPPURAM"],
+  [86,"BUSHRA CHEPPOOR","CHEPPOOR HOUSE, KORANKUNNU","9947559552","9947877049","KARAKKODE"],
+  [87,"SALEENA MALAPPURAVAN","MALAPPURAVAN, PALANKARA","9544379868","9497116492","PALANKARA"],
+  [88,"ANEESHA","VAZHAKKALI HOUSE, PALEMAD","7025882203","","PALEMADU"],
+  [89,"NASEERA N","NADUVANTHODIKA, MARUTHA","8943912628","","MARUTHA"],
+  [90,"SHEREENA VALANGODAN","VALANGODAN HOUSE, KETTUNGAL, VAZHIKKADAVU","9961666442","","VAZHIKKADAVU"],
+  [91,"RAJEENA SARALVILAYIL","SARALVILAYIL HOUSE, KODALIPOYIL, POTHUKALLU","9605821228","","POTHUKALLU"],
+  [92,"NASEERA U","UZHUNNAN HOUSE, NARANGAPOTTY, KARAPPURAM","8075648670","","KARAPPURAM"],
+  [93,"BUSHRA T","THRIKKULAM HOUSE, NJETTIKULAM","8156847308","","POTHUKALLU"]
+];
+
+// Populate area dropdown
+const areas = [...new Set(DATA.map(r => r[5]))].sort();
+const sel = document.getElementById('s-area');
+areas.forEach(a => {
+  const o = document.createElement('option');
+  o.value = a; o.textContent = a;
+  sel.appendChild(o);
+});
+
+function hl(text, term) {
+  if (!term) return text;
+  const re = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return text.replace(re, '<span class="highlight">$1</span>');
+}
+
+function doSearch() {
+  const name  = document.getElementById('s-name').value.trim().toLowerCase();
+  const addr  = document.getElementById('s-addr').value.trim().toLowerCase();
+  const phone = document.getElementById('s-phone').value.trim();
+  const area  = document.getElementById('s-area').value;
+
+  const filtered = DATA.filter(r => {
+    const [sn, rName, rAddr, rP1, rP2, rArea] = r;
+    if (name  && !rName.toLowerCase().includes(name))  return false;
+    if (addr  && !rAddr.toLowerCase().includes(addr))  return false;
+    if (phone && !(rP1.includes(phone) || rP2.includes(phone))) return false;
+    if (area  && rArea !== area) return false;
+    return true;
+  });
+
+  document.getElementById('count').textContent = filtered.length;
+
+  const container = document.getElementById('results');
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="no-results">
+      <svg width="48" height="48" fill="none" stroke="#6b6658" stroke-width="1.5" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        <line x1="8" y1="11" x2="14" y2="11"/></svg>
+      <p>No records match your search.</p>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(([sn, rName, rAddr, rP1, rP2, rArea], i) => {
+    const phones = [rP1, rP2].filter(Boolean).map((p,idx) =>
+      `<a class="phone-link" href="tel:${p}">📞 ${hl(p, phone)}</a>`
+    ).join('<span class="phone-sep"> · </span>');
+
+    return `<div class="card" style="animation-delay:${i*0.03}s">
+      <div class="sn">${sn}</div>
+      <div class="card-body">
+        <div class="card-name">${hl(rName, name)}</div>
+        <div class="card-addr">${hl(rAddr, addr)}</div>
+        <div class="card-meta">
+          <span class="badge-area">${rArea}</span>
+          ${phones}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+doSearch();
+</script>
+</body>
+</html>
