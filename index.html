@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Applicant Directory</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root {
     --ink: #1a1a2e;
@@ -16,6 +17,8 @@
     --card-bg: #fffdf8;
     --border: #e0d8c8;
     --shadow: 0 2px 16px rgba(26,26,46,0.10);
+    --green: #2d6a4f;
+    --green-light: #95d5b2;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,14 +36,12 @@
     text-align: center;
     border-bottom: 3px solid var(--gold);
   }
-
   header h1 {
     font-family: 'Playfair Display', serif;
     font-size: 1.7rem;
     color: var(--gold);
     letter-spacing: 0.04em;
   }
-
   header p {
     color: var(--gold-light);
     font-size: 0.78rem;
@@ -54,7 +55,6 @@
     background: var(--ink);
     padding: 0 16px 24px;
   }
-
   .search-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -62,17 +62,8 @@
     max-width: 700px;
     margin: 0 auto;
   }
-
-  .search-grid .full {
-    grid-column: 1 / -1;
-  }
-
-  .field-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
+  .search-grid .full { grid-column: 1 / -1; }
+  .field-wrap { display: flex; flex-direction: column; gap: 4px; }
   .field-wrap label {
     font-size: 0.68rem;
     text-transform: uppercase;
@@ -80,7 +71,6 @@
     color: var(--gold-light);
     font-weight: 500;
   }
-
   .field-wrap input,
   .field-wrap select {
     background: rgba(255,255,255,0.07);
@@ -93,14 +83,9 @@
     outline: none;
     transition: border-color 0.2s;
   }
-
   .field-wrap input::placeholder { color: rgba(255,255,255,0.3); }
-
   .field-wrap input:focus,
-  .field-wrap select:focus {
-    border-color: var(--gold);
-  }
-
+  .field-wrap select:focus { border-color: var(--gold); }
   .field-wrap select {
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9a84c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -108,22 +93,69 @@
     background-position: right 12px center;
     cursor: pointer;
   }
-
   .field-wrap select option { background: #1a1a2e; color: #fff; }
 
-  .stats-bar {
+  .toolbar {
+    background: var(--ink);
+    border-top: 1px solid rgba(201,168,76,0.15);
     padding: 12px 16px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-dl {
+    background: linear-gradient(135deg, var(--green), #1b4332);
+    color: var(--green-light);
+    border: 1px solid rgba(149,213,178,0.3);
+    border-radius: 7px;
+    padding: 9px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.2s;
+  }
+  .btn-dl:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(45,106,79,0.35); }
+  .btn-clear {
+    background: transparent;
+    color: rgba(255,255,255,0.4);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 7px;
+    padding: 9px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-clear:hover { border-color: rgba(231,76,60,0.5); color: #e87060; }
+
+  .stats-bar {
+    padding: 11px 16px;
     text-align: center;
     font-size: 0.8rem;
     color: var(--muted);
     border-bottom: 1px solid var(--border);
-    font-weight: 400;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: #fff;
   }
-
-  .stats-bar span {
-    color: var(--rust);
-    font-weight: 600;
+  .stats-bar span { color: var(--rust); font-weight: 600; }
+  .stat-pill {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 0.74rem;
+    color: var(--muted);
   }
+  .stat-pill b { color: var(--ink); }
 
   .results {
     padding: 16px;
@@ -136,27 +168,28 @@
   .card {
     background: var(--card-bg);
     border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
     border-radius: 10px;
     padding: 16px 18px;
     box-shadow: var(--shadow);
-    display: grid;
-    grid-template-columns: 36px 1fr;
-    gap: 12px;
-    align-items: start;
-    transition: transform 0.15s, box-shadow 0.15s;
-    animation: fadeIn 0.25s ease both;
+    animation: fadeIn 0.22s ease both;
+    transition: transform 0.15s, box-shadow 0.15s, border-left-color 0.3s;
   }
-
+  .card.has-mark { border-left-color: var(--gold); }
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }
   }
-
   .card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(26,26,46,0.14); }
 
+  .card-top {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
   .sn {
-    width: 36px;
-    height: 36px;
+    width: 36px; height: 36px;
     background: var(--ink);
     color: var(--gold);
     border-radius: 50%;
@@ -168,9 +201,7 @@
     flex-shrink: 0;
     margin-top: 2px;
   }
-
   .card-body { display: flex; flex-direction: column; gap: 5px; }
-
   .card-name {
     font-family: 'Playfair Display', serif;
     font-size: 1.05rem;
@@ -178,13 +209,7 @@
     color: var(--ink);
     line-height: 1.2;
   }
-
-  .card-addr {
-    font-size: 0.8rem;
-    color: var(--muted);
-    line-height: 1.4;
-  }
-
+  .card-addr { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
   .card-meta {
     display: flex;
     flex-wrap: wrap;
@@ -192,7 +217,6 @@
     margin-top: 4px;
     align-items: center;
   }
-
   .badge-area {
     background: var(--ink);
     color: var(--gold-light);
@@ -203,6 +227,26 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
+  .mark-badge {
+    background: rgba(201,168,76,0.12);
+    color: #7a5c1e;
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  .cat-badge {
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .cat-badge.orphan  { background: rgba(139,58,42,0.1);  color: var(--rust); border:1px solid rgba(139,58,42,0.2); }
+  .cat-badge.miskeen { background: rgba(41,128,185,0.1); color: #2471a3;     border:1px solid rgba(41,128,185,0.2); }
+  .cat-badge.other   { background: rgba(201,168,76,0.1); color: #7a5c1e;     border:1px solid rgba(201,168,76,0.2); }
 
   .phone-link {
     font-size: 0.8rem;
@@ -213,21 +257,99 @@
     align-items: center;
     gap: 4px;
   }
-
   .phone-link:hover { text-decoration: underline; }
-
   .phone-sep { color: var(--border); font-size: 0.8rem; }
 
-  .no-results {
-    text-align: center;
-    padding: 60px 20px;
-    color: var(--muted);
+  /* MARK ROW */
+  .mark-row {
+    margin-top: 13px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
+  .mark-lbl {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .cat-sel {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 26px 6px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    color: var(--ink);
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b6658' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    transition: border-color 0.2s;
+  }
+  .cat-sel:focus { border-color: var(--gold); }
 
+  .mark-inp {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--ink);
+    width: 80px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .mark-inp:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201,168,76,0.12); }
+
+  .save-btn {
+    background: linear-gradient(135deg, var(--green), #1b4332);
+    color: var(--green-light);
+    border: none;
+    border-radius: 6px;
+    padding: 6px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .save-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(45,106,79,0.3); }
+  .save-btn.saved { background: linear-gradient(135deg, #145c2e, #0d3b1d); }
+
+  .no-results { text-align: center; padding: 60px 20px; color: var(--muted); }
   .no-results svg { opacity: 0.3; margin-bottom: 12px; }
   .no-results p { font-size: 0.9rem; }
 
   .highlight { background: #fde68a; border-radius: 2px; padding: 0 1px; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px; right: 20px;
+    background: var(--ink);
+    color: var(--gold-light);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 0.83rem;
+    font-weight: 500;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+    z-index: 200;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
 
   footer {
     text-align: center;
@@ -236,6 +358,11 @@
     color: var(--muted);
     border-top: 1px solid var(--border);
     margin-top: 20px;
+  }
+
+  @media (max-width: 480px) {
+    .search-grid { grid-template-columns: 1fr; }
+    .mark-inp { width: 68px; }
   }
 </style>
 </head>
@@ -269,14 +396,25 @@
   </div>
 </div>
 
-<div class="stats-bar" id="stats">Showing <span id="count">93</span> of 93 records</div>
+<div class="toolbar">
+  <button class="btn-dl" onclick="downloadExcel()">⬇ Download Excel with Marks</button>
+  <button class="btn-clear" onclick="clearAllMarks()">✕ Clear All Marks</button>
+</div>
+
+<div class="stats-bar">
+  <div>Showing <span id="count">93</span> of 93 records</div>
+  <div class="stat-pill">Marked: <b id="markedCount">0</b></div>
+  <div class="stat-pill">Orphan: <b id="orphanCount">0</b></div>
+  <div class="stat-pill">Miskeen: <b id="miskeenCount">0</b></div>
+</div>
 
 <div class="results" id="results"></div>
 
 <footer>Applicant Directory · 2026</footer>
+<div class="toast" id="toast"></div>
 
 <script>
-const DATA = [
+const RAW = [
   [1,"FAREEDA","ERANGODAN HOUSE, KALIKKADAVU","9645377101","9497592604","CHUNGATHARA"],
   [2,"MUHSINA P","KAITHAKKAL HOUSE, KAIPPINI","9188253471","","CHUNGATHARA"],
   [3,"SUBAIDA K","KAINAD HOUSE, KURUMBALANGODE","9544189432","8590711379","CHUNGATHARA"],
@@ -372,19 +510,83 @@ const DATA = [
   [93,"BUSHRA T","THRIKKULAM HOUSE, NJETTIKULAM","8156847308","","POTHUKALLU"]
 ];
 
-// Populate area dropdown
-const areas = [...new Set(DATA.map(r => r[5]))].sort();
+// Stored data keyed by SN
+let stored = JSON.parse(localStorage.getItem('applicant_dir_marks') || '{}');
+
+function persist() {
+  localStorage.setItem('applicant_dir_marks', JSON.stringify(stored));
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// Area dropdown
+const areas = [...new Set(RAW.map(r => r[5]))].sort();
 const sel = document.getElementById('s-area');
 areas.forEach(a => {
   const o = document.createElement('option');
-  o.value = a; o.textContent = a;
-  sel.appendChild(o);
+  o.value = a; o.textContent = a; sel.appendChild(o);
 });
 
 function hl(text, term) {
-  if (!term) return text;
+  if (!term || !text) return text || '';
   const re = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
   return text.replace(re, '<span class="highlight">$1</span>');
+}
+
+function saveMark(sn, btnEl) {
+  const markEl = document.getElementById('mark_' + sn);
+  const catEl  = document.getElementById('cat_' + sn);
+  const mark = markEl.value.trim();
+  const cat  = catEl.value;
+
+  if (!stored[sn]) stored[sn] = {};
+  stored[sn].mark = mark;
+  stored[sn].category = cat;
+  persist();
+
+  // Update card visuals without re-render
+  const card = document.getElementById('card_' + sn);
+  if (card) {
+    card.classList.toggle('has-mark', mark !== '');
+    const mb = card.querySelector('.mark-badge');
+    const cb = card.querySelector('.cat-badge');
+    if (mb) { mb.textContent = mark ? 'Mark: ' + mark : ''; mb.style.display = mark ? '' : 'none'; }
+    if (cb) {
+      const cls = cat === 'ORPHAN' ? 'orphan' : cat === 'MISKEEN' ? 'miskeen' : 'other';
+      cb.className = 'cat-badge ' + cls;
+      cb.textContent = cat;
+      cb.style.display = cat ? '' : 'none';
+    }
+  }
+
+  btnEl.textContent = '✓ Saved';
+  btnEl.classList.add('saved');
+  setTimeout(() => { btnEl.textContent = 'Save'; btnEl.classList.remove('saved'); }, 1800);
+
+  updateStats();
+  const name = RAW.find(r => r[0] === sn)?.[1] || '';
+  toast('✓ Saved — ' + name);
+}
+
+function clearAllMarks() {
+  if (!confirm('Clear all saved marks and categories?')) return;
+  stored = {};
+  persist();
+  doSearch();
+  updateStats();
+  toast('All marks cleared');
+}
+
+function updateStats() {
+  const vals = Object.values(stored);
+  document.getElementById('markedCount').textContent  = vals.filter(v => v.mark && v.mark !== '').length;
+  document.getElementById('orphanCount').textContent  = vals.filter(v => v.category === 'ORPHAN').length;
+  document.getElementById('miskeenCount').textContent = vals.filter(v => v.category === 'MISKEEN').length;
 }
 
 function doSearch() {
@@ -393,8 +595,7 @@ function doSearch() {
   const phone = document.getElementById('s-phone').value.trim();
   const area  = document.getElementById('s-area').value;
 
-  const filtered = DATA.filter(r => {
-    const [sn, rName, rAddr, rP1, rP2, rArea] = r;
+  const filtered = RAW.filter(([sn, rName, rAddr, rP1, rP2, rArea]) => {
     if (name  && !rName.toLowerCase().includes(name))  return false;
     if (addr  && !rAddr.toLowerCase().includes(addr))  return false;
     if (phone && !(rP1.includes(phone) || rP2.includes(phone))) return false;
@@ -403,6 +604,7 @@ function doSearch() {
   });
 
   document.getElementById('count').textContent = filtered.length;
+  updateStats();
 
   const container = document.getElementById('results');
   if (filtered.length === 0) {
@@ -416,22 +618,91 @@ function doSearch() {
   }
 
   container.innerHTML = filtered.map(([sn, rName, rAddr, rP1, rP2, rArea], i) => {
-    const phones = [rP1, rP2].filter(Boolean).map((p,idx) =>
+    const rec = stored[sn] || {};
+    const savedMark = rec.mark || '';
+    const savedCat  = rec.category || 'ORPHAN';
+    const hasMark   = savedMark !== '';
+    const catCls    = savedCat === 'ORPHAN' ? 'orphan' : savedCat === 'MISKEEN' ? 'miskeen' : 'other';
+
+    const phones = [rP1, rP2].filter(Boolean).map(p =>
       `<a class="phone-link" href="tel:${p}">📞 ${hl(p, phone)}</a>`
     ).join('<span class="phone-sep"> · </span>');
 
-    return `<div class="card" style="animation-delay:${i*0.03}s">
-      <div class="sn">${sn}</div>
-      <div class="card-body">
-        <div class="card-name">${hl(rName, name)}</div>
-        <div class="card-addr">${hl(rAddr, addr)}</div>
-        <div class="card-meta">
-          <span class="badge-area">${rArea}</span>
-          ${phones}
+    return `<div class="card ${hasMark ? 'has-mark' : ''}" id="card_${sn}" style="animation-delay:${i*0.025}s">
+      <div class="card-top">
+        <div class="sn">${sn}</div>
+        <div class="card-body">
+          <div class="card-name">${hl(rName, name)}</div>
+          <div class="card-addr">${hl(rAddr, addr)}</div>
+          <div class="card-meta">
+            <span class="badge-area">${rArea}</span>
+            <span class="cat-badge ${catCls}" style="${savedCat ? '' : 'display:none'}">${savedCat}</span>
+            <span class="mark-badge" style="${hasMark ? '' : 'display:none'}">Mark: ${savedMark}</span>
+            ${phones}
+          </div>
         </div>
+      </div>
+
+      <div class="mark-row">
+        <span class="mark-lbl">Category:</span>
+        <select class="cat-sel" id="cat_${sn}">
+          <option value="ORPHAN"  ${savedCat === 'ORPHAN'  ? 'selected':''}>ORPHAN</option>
+          <option value="MISKEEN" ${savedCat === 'MISKEEN' ? 'selected':''}>MISKEEN</option>
+          <option value="OTHER"   ${savedCat === 'OTHER'   ? 'selected':''}>OTHER</option>
+        </select>
+        <span class="mark-lbl" style="margin-left:6px;">Mark:</span>
+        <input type="number" class="mark-inp" id="mark_${sn}"
+          value="${savedMark}" placeholder="0–100" min="0" max="100"
+          onkeydown="if(event.key==='Enter') document.getElementById('savebtn_${sn}').click()"
+        />
+        <button class="save-btn" id="savebtn_${sn}"
+          onclick="saveMark(${sn}, this)">Save</button>
       </div>
     </div>`;
   }).join('');
+}
+
+function downloadExcel() {
+  const wb = XLSX.utils.book_new();
+
+  const h1 = ['SL.NO.', 'NAME', 'ADDRESS', 'PHONE NO.', '', 'AREA', 'CATEGORY', 'MARK'];
+  const h2 = ['', '', '', 'P1', 'P2', '', '', ''];
+
+  const rows = RAW.map(([sn, name, addr, p1, p2, area]) => {
+    const rec  = stored[sn] || {};
+    const mark = (rec.mark !== undefined && rec.mark !== '') ? (isNaN(rec.mark) ? rec.mark : Number(rec.mark)) : '';
+    const cat  = rec.category || '';
+    return [sn, name, addr, p1, p2, area, cat, mark];
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet([h1, h2, ...rows]);
+
+  ws['!merges'] = [
+    {s:{r:0,c:0},e:{r:1,c:0}}, {s:{r:0,c:1},e:{r:1,c:1}},
+    {s:{r:0,c:2},e:{r:1,c:2}}, {s:{r:0,c:3},e:{r:0,c:4}},
+    {s:{r:0,c:5},e:{r:1,c:5}}, {s:{r:0,c:6},e:{r:1,c:6}},
+    {s:{r:0,c:7},e:{r:1,c:7}},
+  ];
+
+  ws['!cols'] = [{wpx:45},{wpx:155},{wpx:205},{wpx:110},{wpx:110},{wpx:120},{wpx:90},{wpx:60}];
+  ws['!rows'] = [{hpx:28},{hpx:24}];
+
+  const lg = {patternType:'solid',fgColor:{rgb:'A9CD90'}};
+  const dg = {patternType:'solid',fgColor:{rgb:'70AD47'}};
+  const border = {top:{style:'thin',color:{auto:1}},bottom:{style:'thin',color:{auto:1}},left:{style:'thin',color:{auto:1}},right:{style:'thin',color:{auto:1}}};
+  const hS = (dark) => ({font:{name:'Calibri',bold:true,sz:11},fill:dark?dg:lg,alignment:{horizontal:'center',vertical:'center',wrapText:true},border});
+  const dS = {font:{name:'Calibri',sz:10},alignment:{horizontal:'center',vertical:'center'},border:{top:{style:'thin',color:{rgb:'D0D0D0'}},bottom:{style:'thin',color:{rgb:'D0D0D0'}},left:{style:'thin',color:{rgb:'D0D0D0'}},right:{style:'thin',color:{rgb:'D0D0D0'}}}};
+
+  ['A1','B1','C1','D1','E1','F1','G1'].forEach(r => { if(ws[r]) ws[r].s = hS(false); });
+  if(ws['H1']) ws['H1'].s = hS(true);
+  ['D2','E2'].forEach(r => { if(ws[r]) ws[r].s = hS(false); });
+  for(let r=2; r<2+RAW.length; r++) {
+    ['A','B','C','D','E','F','G','H'].forEach(c => { const ref=c+(r+1); if(ws[ref]) ws[ref].s=dS; });
+  }
+
+  XLSX.utils.book_append_sheet(wb, ws, 'Applicants');
+  XLSX.writeFile(wb, 'Applicant_Directory_2026.xlsx', {cellStyles:true});
+  toast('✓ Excel downloaded successfully!');
 }
 
 doSearch();
